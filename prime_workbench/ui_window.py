@@ -4052,9 +4052,9 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
         suffix_work = [0.0] * (total_c + 1)
         for _k in range(total_c - 1, -1, -1):
             suffix_work[_k] = suffix_work[_k + 1] + cand_work_list[_k]
-        # Calibrated GWNUM / PFGW64 / PRST AVX2 FFT throughput (~2.6e12 D^2*log2(D) units/sec on modern x86_64; ~4.5h for 41M digits)
+        # Calibrated GWNUM / PFGW64 / PRST AVX2 FFT throughput (~2.4e11 D^2*log2(D) units/sec on x86_64; ~48h / ~2 days for 41M digits)
         has_fft_exe = bool(_find_fft_prover())
-        default_rate = 2.6e12 if has_fft_exe else 1.8e9
+        default_rate = 2.4e11 if has_fft_exe else 1.8e8
         if float(getattr(self, "_fft_work_rate", 0.0)) < 1e10 and has_fft_exe:
             self._fft_work_rate = default_rate
         else:
