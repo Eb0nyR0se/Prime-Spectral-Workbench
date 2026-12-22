@@ -2534,7 +2534,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
                     bounds = (-1.25, 1.25, -1.25, 1.25) if mode == "Zeta Longitude / Latitude Map" else (-1.15, 1.15, -1.15, 1.15)
                     self.plot.addItem(build_solar_ember_image(self._get_ember_cluster_pts(pts, None), bounds=bounds, theme_name=(self.theme_combo.currentText() if hasattr(self, "theme_combo") else "Bioluminescent Plasma (Cyan / Magenta)")))
 
-                if getattr(self, "chk_rings", None) and self.chk_rings.isChecked() and mode != "Zeta Longitude / Latitude Map":
+                if getattr(self, "chk_rings", None) and self.chk_rings.isChecked() and mode == "Riemann-Zeta Prime Circle":
                     theta = np.linspace(0, 2 * np.pi, 240)
                     if getattr(self, "enable_3d_all", False) or mode == "Zeta Longitude / Latitude Map":
                         cy_r, sy_r = math.cos(getattr(self, "globe_yaw", 0.0)), math.sin(getattr(self, "globe_yaw", 0.0))
