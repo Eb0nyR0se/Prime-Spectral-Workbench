@@ -2367,7 +2367,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
                 mode = self.view_combo.currentText()
                 pts = self.data["views"][mode]
                 z_depth = None
-                if mode == "Zeta Longitude / Latitude Map" and len(pts) > 0:
+                if mode == "Zeta Longitude / Latitude Map" and not getattr(self, "enable_3d_all", False) and len(pts) > 0:
                     lon_d = self.data.get("lon_deg")
                     lat_d = self.data.get("lat_deg")
                     if lon_d is not None and lat_d is not None and len(lon_d) == len(pts):
