@@ -6,10 +6,14 @@ import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtGui, QtWidgets
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from .math_engine import *
-from .prp_scanner import *
-from .audio_engine import *
-from .pattern_hunt import *
+from . import math_engine as _math_engine
+globals().update({k: v for k, v in vars(_math_engine).items() if not k.startswith('__')})
+from . import prp_scanner as _prp_scanner
+globals().update({k: v for k, v in vars(_prp_scanner).items() if not k.startswith('__')})
+from . import audio_engine as _audio_engine
+globals().update({k: v for k, v in vars(_audio_engine).items() if not k.startswith('__')})
+from . import pattern_hunt as _pattern_hunt
+globals().update({k: v for k, v in vars(_pattern_hunt).items() if not k.startswith('__')})
 class PrimeLoaderWorker(QtCore.QThread):
     @staticmethod
     def _fast_is_prime(n):
@@ -305,8 +309,8 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
         if getattr(self, 'lbl_status', None) is not None:
             self.lbl_status.setText("Ready — click 'Open File(s)...' or 'Merge File(s)...' to load files.")
         self._ui_ready = True
-        _s10k = r'C:\PrimeHunt\startup_10000_primes.txt'
-        _cache_10k = r'C:\PrimeHunt\startup_10000_cache.pkl'
+        _s10k = os.path.join(BASE_DIR, '_startup_10000_primes.txt')
+        _cache_10k = os.path.join(BASE_DIR, '_startup_10000_cache.pkl')
         if os.path.isfile(_cache_10k):
             try:
                 import pickle as _pkl

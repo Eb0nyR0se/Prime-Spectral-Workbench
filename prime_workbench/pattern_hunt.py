@@ -6,7 +6,8 @@ import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtGui, QtWidgets
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from .math_engine import *
+from . import math_engine as _math_engine
+globals().update({k: v for k, v in vars(_math_engine).items() if not k.startswith('__')})
 from .audio_engine import describe_musical_cluster
 def name_constellation_structure(*args, **kwargs):
     for a in args:
