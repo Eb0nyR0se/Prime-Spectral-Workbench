@@ -4034,6 +4034,9 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
         total_c = len(candidates)
 
         globals()['_PRP_ABORT_FLAG'] = False
+        if '_prp_scanner' in globals():
+            _prp_scanner._PRP_ABORT_FLAG = False
+            _prp_scanner._ACTIVE_PRP_PROC = None
         self._prp_abort_requested = False
         if hasattr(self, "btn_stop_prp"):
             self.btn_stop_prp.setEnabled(True)
@@ -4279,12 +4282,20 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
     def _stop_prp_scan(self):
         self._prp_abort_requested = True
         globals()['_PRP_ABORT_FLAG'] = True
-        proc = globals().get('_ACTIVE_PRP_PROC')
-        if proc is not None:
-            try:
-                proc.kill()
-            except Exception:
-                pass
+        procs = [globals().get('_ACTIVE_PRP_PROC')]
+        if '_prp_scanner' in globals():
+            _prp_scanner._PRP_ABORT_FLAG = True
+            procs.append(getattr(_prp_scanner, '_ACTIVE_PRP_PROC', None))
+        for proc in procs:
+            if proc is not None:
+                try:
+                    if os.name == 'nt' and getattr(proc, 'pid', None):
+                        subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
+                    proc.kill()
+                except Exception:
+                    pass
+        if '_prp_scanner' in globals():
+            _prp_scanner._ACTIVE_PRP_PROC = None
         if hasattr(self, "btn_stop_prp"):
             self.btn_stop_prp.setEnabled(False)
         if hasattr(self, "btn_prp"):
