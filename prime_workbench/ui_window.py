@@ -647,6 +647,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
         lbl_gue.setSizePolicy(QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Fixed)
         sb.addWidget(lbl_gue)
         self.stats_box = QtWidgets.QTextEdit()
+        self.gue_label = self.stats_box
         self.stats_box.setReadOnly(True)
         self.stats_box.setFixedHeight(138)
         self.stats_box.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
@@ -4478,7 +4479,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
         try:
             if not self.data or idx is None or idx >= len(self.data["primes"]):
                 return
-            lbl_widget = getattr(self, "gue_label", None)
+            lbl_widget = getattr(self, "stats_box", None) or getattr(self, "gue_label", None)
             if lbl_widget is None:
                 for w in self.findChildren(QtWidgets.QWidget):
                     txt = w.toPlainText() if hasattr(w, "toPlainText") else (w.text() if hasattr(w, "text") else "")
@@ -4514,7 +4515,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
             pass
 
     def _reset_gue_panel(self):
-        lbl_widget = getattr(self, "gue_label", None)
+        lbl_widget = getattr(self, "stats_box", None) or getattr(self, "gue_label", None)
         if lbl_widget is not None and getattr(self, "_opening_gue_text", None):
             cur = lbl_widget.toPlainText() if hasattr(lbl_widget, "toPlainText") else lbl_widget.text()
             if cur != self._opening_gue_text:
