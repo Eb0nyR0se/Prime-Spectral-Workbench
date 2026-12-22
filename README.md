@@ -1,6 +1,6 @@
 # Prime Spectral Workbench
 
-![Prime Spectral Workbench](docs/workbench_preview.png)
+![Prime Spectral Workbench](docs/Prime_Workbench.png)
 
 An interactive 3D Riemann-Zeta sphere, prime constellation explorer, spectral coherence analyzer, and probable-primality (PRP) verification workbench built with Python, PyQt6, PyQtGraph, NumPy, and SciPy.
 
