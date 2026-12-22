@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.bak*
+*.log
+*.tmp
+captures/
+Videos/
+Chords/
+*.mp4
+*.avi
+*.gif
+*.bin
+*.out
+pfgw*
+prst*
+.vscode/
+.idea/
