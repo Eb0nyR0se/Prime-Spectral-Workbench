@@ -1928,16 +1928,19 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
             y0 = r_tube * _np.sin(tube_ang)
             z0 = rad_xy * _np.sin(theta)
         elif mode == "Sacks Quadratic Spiral":
-            rad_p = 0.95 * (r_norm ** 0.75)
-            y0 = 0.82 - 1.64 * (rad_p ** 2)
+            # 3D Conical Spiral Vortex: wide base at bottom, sharp vertex at top
+            rad_c = 0.94 * r_norm
+            y0 = 0.86 - 1.72 * r_norm
+            x0 = rad_c * _np.cos(theta)
+            z0 = rad_c * _np.sin(theta)
+        elif mode == "Golden-Angle Phyllotaxis (Vogel Spiral)":
+            # 3D Fibonacci Pinecone / Ovule: full pole-to-pole tapered profile
+            u_p = _np.clip(r_norm, 0.0, 1.0)
+            y0 = 0.95 * (1.0 - 2.0 * u_p)
+            taper = _np.sin(_np.pi * u_p) ** 0.72 * (1.15 - 0.35 * u_p)
+            rad_p = 0.88 * taper
             x0 = rad_p * _np.cos(theta)
             z0 = rad_p * _np.sin(theta)
-        elif mode == "Golden-Angle Phyllotaxis (Vogel Spiral)":
-            phi_dome = 0.5 * _np.pi * (1.0 - r_norm)
-            rad_d = 0.96 * _np.cos(phi_dome)
-            y0 = 0.96 * _np.sin(phi_dome) - 0.32
-            x0 = rad_d * _np.cos(theta)
-            z0 = rad_d * _np.sin(theta)
         elif mode == "Riemann-Zeta Prime Circle":
             R_val = self.data.get("R")
             phi_val = self.data.get("phi")
