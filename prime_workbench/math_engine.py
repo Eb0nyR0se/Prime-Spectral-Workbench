@@ -6,7 +6,6 @@ import pyqtgraph as pg
 from pyqtgraph.Qt import QtCore, QtGui, QtWidgets
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-from .prp_scanner import is_probable_prime, _ultra_fast_isprime
 import sys
 
 import os as _portable_os
@@ -921,3 +920,5 @@ CLASS_FILTER_DESCRIPTIONS.update({
     ),
 })
 
+
+from .prp_scanner import is_probable_prime, _ultra_fast_isprime
