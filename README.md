@@ -1,5 +1,7 @@
 # Prime Spectral Workbench
 
+[![Latest Release](https://shields.io)](https://github.com) [![Python](https://shields.io)](https://python.org) [![License: CC BY 4.0](https://shields.io)](https://creativecommons.org)
+
 ![Prime Spectral Workbench](docs/Prime_Workbench.png)
 
 An interactive 3D Riemann-Zeta sphere, prime constellation explorer, spectral coherence analyzer, and probable-primality (PRP) verification workbench built with Python, PyQt6, PyQtGraph, NumPy, and SciPy.
