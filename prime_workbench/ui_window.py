@@ -1417,13 +1417,15 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
     def _draw_3d_globe_wireframe(self):
         cy, sy = math.cos(self.globe_yaw), math.sin(self.globe_yaw)
         cp, sp = math.cos(self.globe_pitch), math.sin(self.globe_pitch)
+        mode = self.view_combo.currentText() if hasattr(self, "view_combo") else "Riemann-Zeta Prime Circle"
 
         def rot_xyz(x, y, z):
             x1 = x * cy + z * sy
             z1 = -x * sy + z * cy
             y2 = y * cp - z1 * sp
             z2 = y * sp + z1 * cp
-            return x1, y2, z2
+            persp = 4.2 / np.maximum(4.2 - z2, 1.0)
+            return x1 * persp * 0.86, y2 * persp * 0.86, z2
 
         t_name = self.theme_combo.currentText() if hasattr(self, "theme_combo") else "Bioluminescent Plasma (Cyan / Magenta)"
         _, t_spec = get_sphere_theme_lut(t_name, max_alpha=220)
@@ -1431,19 +1433,58 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
         rim_col = (sp_rgba[0], sp_rgba[1], sp_rgba[2], 215)
         eq_col = (sp_rgba[0], sp_rgba[1], sp_rgba[2], 150)
         grid_col = (max(24, sp_rgba[0] // 5), max(32, sp_rgba[1] // 5), max(48, sp_rgba[2] // 4), 125)
+        t = np.linspace(0, 2 * np.pi, 160)
 
-        t = np.linspace(0, 2 * np.pi, 140)
-        # Outer horizon ring matched to 0.88 perspective envelope
+        if mode == "Mod-30 Wheel Circle":
+            R_maj, r_tube = 0.68, 0.28
+            for v_deg in range(0, 360, 45):
+                vr = math.radians(v_deg)
+                rad_xy = R_maj + r_tube * math.cos(vr)
+                x, y, _ = rot_xyz(rad_xy * np.cos(t), np.full_like(t, r_tube * math.sin(vr)), rad_xy * np.sin(t))
+                self.plot.plot(x, y, pen=pg.mkPen(rim_col if v_deg in (0, 180) else grid_col, width=1.4 if v_deg in (0, 180) else 0.9))
+            for r30 in (1, 7, 11, 13, 17, 19, 23, 29):
+                ang = (2.0 * math.pi * r30) / 30.0
+                rad_xy = R_maj + r_tube * np.cos(t)
+                x, y, _ = rot_xyz(rad_xy * math.cos(ang), r_tube * np.sin(t), rad_xy * np.sin(ang))
+                self.plot.plot(x, y, pen=pg.mkPen(eq_col, width=1.2))
+            return
+
+        if mode == "Sacks Quadratic Spiral":
+            for rad_p in (0.25, 0.45, 0.65, 0.82, 0.95):
+                y_lev = 0.82 - 1.64 * (rad_p ** 2)
+                x, y, _ = rot_xyz(rad_p * np.cos(t), np.full_like(t, y_lev), rad_p * np.sin(t))
+                self.plot.plot(x, y, pen=pg.mkPen(rim_col if rad_p == 0.95 else grid_col, width=1.6 if rad_p == 0.95 else 0.95))
+            r_rib = np.linspace(0.0, 0.95, 140)
+            y_rib = 0.82 - 1.64 * (r_rib ** 2)
+            for k_ang in range(0, 360, 45):
+                ang = math.radians(k_ang)
+                x, y, _ = rot_xyz(r_rib * math.cos(ang), y_rib, r_rib * np.sin(ang))
+                self.plot.plot(x, y, pen=pg.mkPen(grid_col, width=0.9))
+            return
+
+        if mode == "Golden-Angle Phyllotaxis (Vogel Spiral)":
+            for phi_deg in (0, 20, 40, 60, 78):
+                pr = math.radians(phi_deg)
+                rad_d = 0.96 * math.cos(pr)
+                y_d = 0.96 * math.sin(pr) - 0.32
+                x, y, _ = rot_xyz(rad_d * np.cos(t), np.full_like(t, y_d), rad_d * np.sin(t))
+                self.plot.plot(x, y, pen=pg.mkPen(rim_col if phi_deg == 0 else grid_col, width=1.6 if phi_deg == 0 else 0.95))
+            u_sp = np.linspace(0.0, 1.0, 220)
+            phi_sp = 0.5 * np.pi * (1.0 - u_sp)
+            rad_sp = 0.96 * np.cos(phi_sp)
+            y_sp = 0.96 * np.sin(phi_sp) - 0.32
+            golden_ang = math.pi * (3.0 - math.sqrt(5.0))
+            for arm in range(5):
+                th_sp = u_sp * 24.0 * golden_ang + arm * (2.0 * math.pi / 5.0)
+                x, y, _ = rot_xyz(rad_sp * np.cos(th_sp), y_sp, rad_sp * np.sin(th_sp))
+                self.plot.plot(x, y, pen=pg.mkPen(eq_col, width=1.1))
+            return
+
         self.plot.plot(0.92 * np.cos(t), 0.92 * np.sin(t), pen=pg.mkPen(rim_col, width=1.8))
-
-        # Parallels of latitude
         for lat_d in (-60, -30, 0, 30, 60):
             lr = math.radians(lat_d)
             x, y, z = rot_xyz(np.cos(lr) * np.cos(t), np.full_like(t, np.sin(lr)), np.cos(lr) * np.sin(t))
-            col = eq_col if lat_d == 0 else grid_col
-            self.plot.plot(x, y, pen=pg.mkPen(col, width=1.3 if lat_d == 0 else 0.9))
-
-        # Meridians of longitude
+            self.plot.plot(x, y, pen=pg.mkPen(eq_col if lat_d == 0 else grid_col, width=1.3 if lat_d == 0 else 0.9))
         for lon_d in range(0, 180, 30):
             lnr = math.radians(lon_d)
             x, y, z = rot_xyz(np.cos(t) * math.cos(lnr), np.sin(t), np.cos(t) * math.sin(lnr))
@@ -1858,7 +1899,6 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
             if lon_d is not None and lat_d is not None and len(lon_d) == len(pts):
                 lam = _np.radians(lon_d)
                 phi = _np.radians(lat_d)
-                # Closed 3D 2:1 oblate ellipsoid (wide horizontal axis = 0.98, vertical/depth = 0.49)
                 x0 = 0.98 * _np.cos(phi) * _np.sin(lam)
                 y0 = 0.49 * _np.sin(phi)
                 z0 = 0.49 * _np.cos(phi) * _np.cos(lam)
@@ -1875,63 +1915,57 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
             return pts, None
 
         arr = _np.asarray(pts, dtype=float)
-        x = arr[:, 0]
-        y = arr[:, 1]
-        n = len(arr)
+        x, y, n = arr[:, 0], arr[:, 1], len(arr)
         r = _np.hypot(x, y)
         theta = _np.arctan2(y, x)
-        r_max = max(float(_np.max(r)), 1e-6)
-        r_norm = _np.clip(r / r_max, 0.0, 1.0)
+        r_norm = _np.clip(r / max(float(_np.max(r)), 1e-6), 0.0, 1.0)
 
         if mode == "Mod-30 Wheel Circle":
-            y0 = _np.clip(1.0 - 2.0 * r_norm, -1.0, 1.0)
-            ring_r = _np.sqrt(_np.maximum(0.0, 1.0 - y0 * y0))
-            x0 = ring_r * _np.cos(theta)
-            z0 = ring_r * _np.sin(theta)
+            tube_ang = 2.0 * _np.pi * r_norm - _np.pi
+            R_maj, r_tube = 0.68, 0.28
+            rad_xy = R_maj + r_tube * _np.cos(tube_ang)
+            x0 = rad_xy * _np.cos(theta)
+            y0 = r_tube * _np.sin(tube_ang)
+            z0 = rad_xy * _np.sin(theta)
+        elif mode == "Sacks Quadratic Spiral":
+            rad_p = 0.95 * (r_norm ** 0.75)
+            y0 = 0.82 - 1.64 * (rad_p ** 2)
+            x0 = rad_p * _np.cos(theta)
+            z0 = rad_p * _np.sin(theta)
+        elif mode == "Golden-Angle Phyllotaxis (Vogel Spiral)":
+            phi_dome = 0.5 * _np.pi * (1.0 - r_norm)
+            rad_d = 0.96 * _np.cos(phi_dome)
+            y0 = 0.96 * _np.sin(phi_dome) - 0.32
+            x0 = rad_d * _np.cos(theta)
+            z0 = rad_d * _np.sin(theta)
         elif mode == "Riemann-Zeta Prime Circle":
             R_val = self.data.get("R")
             phi_val = self.data.get("phi")
             if R_val is not None and phi_val is not None and len(R_val) == n:
-                idx_seq = _np.arange(n, dtype=float)
-                u_rank = (idx_seq + 0.5) / max(n, 1)
+                u_rank = (_np.arange(n, dtype=float) + 0.5) / max(n, 1)
                 r_centered = R_val - float(_np.mean(R_val))
                 r_span = max(float(_np.max(_np.abs(r_centered))), 1e-6)
-                y_base = 1.0 - 2.0 * u_rank
-                y0 = _np.clip(y_base + 0.28 * (r_centered / r_span), -0.98, 0.98)
-                ring_r = _np.sqrt(_np.maximum(0.0, 1.0 - y0 * y0)) * (0.86 + 0.04 * (r_centered / r_span))
+                y0 = _np.clip((1.0 - 2.0 * u_rank) + 0.28 * (r_centered / r_span), -0.98, 0.98)
+                ring_r = _np.sqrt(_np.maximum(0.0, 1.0 - y0 * y0)) * (0.86 + 0.06 * (r_centered / r_span))
                 x0 = ring_r * _np.cos(phi_val)
                 z0 = ring_r * _np.sin(phi_val)
             else:
                 y0 = _np.clip(1.0 - 2.0 * r_norm, -1.0, 1.0)
                 ring_r = _np.sqrt(_np.maximum(0.0, 1.0 - y0 * y0))
-                x0 = ring_r * _np.cos(theta)
-                z0 = ring_r * _np.sin(theta)
-        elif mode == "Sacks Quadratic Spiral":
-            y0 = _np.clip(1.0 - 2.0 * (r_norm ** 1.15), -1.0, 1.0)
-            ring_r = _np.sqrt(_np.maximum(0.0, 1.0 - y0 * y0))
-            x0 = ring_r * _np.cos(theta)
-            z0 = ring_r * _np.sin(theta)
+                x0, z0 = ring_r * _np.cos(theta), ring_r * _np.sin(theta)
         else:
-            idx_seq = _np.arange(n, dtype=float)
-            y0 = _np.clip(1.0 - 2.0 * ((idx_seq + 0.5) / max(n, 1)), -1.0, 1.0)
+            y0 = _np.clip(1.0 - 2.0 * ((_np.arange(n, dtype=float) + 0.5) / max(n, 1)), -1.0, 1.0)
             ring_r = _np.sqrt(_np.maximum(0.0, 1.0 - y0 * y0)) * (0.85 + 0.15 * r_norm)
-            x0 = ring_r * _np.cos(theta)
-            z0 = ring_r * _np.sin(theta)
+            x0, z0 = ring_r * _np.cos(theta), ring_r * _np.sin(theta)
 
-        yaw = float(getattr(self, "globe_yaw", 0.48))
-        pitch = float(getattr(self, "globe_pitch", 0.34))
-        cy, sy = math.cos(yaw), math.sin(yaw)
-        cp, sp = math.cos(pitch), math.sin(pitch)
-
+        yaw, pitch = float(getattr(self, "globe_yaw", 0.48)), float(getattr(self, "globe_pitch", 0.34))
+        cy, sy, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(pitch), math.sin(pitch)
         x1 = x0 * cy + z0 * sy
         z1 = -x0 * sy + z0 * cy
         y2 = y0 * cp - z1 * sp
         z2 = y0 * sp + z1 * cp
-
         persp = 4.2 / _np.maximum(4.2 - z2, 1.0)
-        out = _np.column_stack([x1 * persp * 0.86, y2 * persp * 0.86])
-        return out, z2
-
+        return _np.column_stack([x1 * persp * 0.86, y2 * persp * 0.86]), z2
     def _filter_indices_by_class(self, sel_cls, n_vis):
         labels = self.data["labels"][:n_vis]
         primes = self.data["primes"][:n_vis]
