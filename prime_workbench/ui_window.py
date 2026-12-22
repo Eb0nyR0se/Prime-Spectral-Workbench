@@ -2500,7 +2500,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
                     bounds = (-1.25, 1.25, -1.25, 1.25) if mode == "Zeta Longitude / Latitude Map" else (-1.15, 1.15, -1.15, 1.15)
                     self.plot.addItem(build_solar_ember_image(self._get_ember_cluster_pts(pts, None), bounds=bounds, theme_name=(self.theme_combo.currentText() if hasattr(self, "theme_combo") else "Bioluminescent Plasma (Cyan / Magenta)")))
 
-                if getattr(self, "chk_rings", None) and self.chk_rings.isChecked():
+                if getattr(self, "chk_rings", None) and self.chk_rings.isChecked() and mode != "Zeta Longitude / Latitude Map":
                     theta = np.linspace(0, 2 * np.pi, 240)
                     if getattr(self, "enable_3d_all", False) or mode == "Zeta Longitude / Latitude Map":
                         cy_r, sy_r = math.cos(getattr(self, "globe_yaw", 0.0)), math.sin(getattr(self, "globe_yaw", 0.0))
@@ -2535,7 +2535,7 @@ class PrimeWorkbenchWindow(QtWidgets.QMainWindow):
                                 ang30 = (2.0 * math.pi * r30) / 30.0
                                 self.plot.plot([0.0, math.cos(ang30)], [0.0, math.sin(ang30)], pen=pg.mkPen((56, 189, 248, 120), width=1.2)).setZValue(6)
 
-                if self.chk_spiral.isChecked() and len(pts) > 0:
+                if self.chk_spiral.isChecked() and mode != "Zeta Longitude / Latitude Map" and len(pts) > 0:
                     n_pts = len(pts)
                     t_guide = np.linspace(1.0, max(_safe_float(n_pts), 2.0), min(max(n_pts * 2, 500), 4000))
                     r_g = 0.52 * np.sqrt(t_guide / max(_safe_float(n_pts), 1.0))
